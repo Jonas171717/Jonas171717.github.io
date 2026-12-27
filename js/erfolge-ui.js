@@ -28,6 +28,7 @@
     /** Nach jeder Aufnahme; wird alles zurückgenommen, verschwindet der Eintrag wieder */
     const recordMatch = match => keep(match.id, Erfolge.matchRecord(match.cfg, match.visits, Date.now(), true));
     const recordTraining = session => keep(session.id, Erfolge.trainingRecord(session));
+    const forget = id => keep(id, null);                          // gelöschtes Match zählt auch nicht mehr
     const history = () => load('darts.stats', matches);
 
     /* Sieger alter Karriere-Einträge ohne Bühne: am Namen erkennen */
@@ -206,6 +207,6 @@
 
     const recent = n => history().filter(m => m.kind !== 'training' && m.done !== false).slice(0, n);
 
-    return {packAll, applyData, render, renderOptions, click, segment, recordMatch, recordTraining, history, recent, collect, count: id => trophies.filter(t => t.who === id).length};
+    return {packAll, applyData, render, renderOptions, click, segment, recordMatch, recordTraining, forget, history, recent, collect, count: id => trophies.filter(t => t.who === id).length};
   };
 })(this);

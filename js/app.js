@@ -926,10 +926,12 @@
     else if (b.dataset.resume) { const m = saved.find(x => x.id === b.dataset.resume); if (m) openMatch(m); }
     else if (b.dataset.delete) {
       const id = b.dataset.delete;
-      if (await confirmDialog('Match löschen?', 'Der gespeicherte Spielstand ist danach weg.', 'Löschen')) {
+      if (await confirmDialog('Match löschen?', 'Der Spielstand ist danach weg, und das Spiel zählt auch nicht mehr in deinen Statistiken.', 'Löschen')) {
         saved = load('darts.matches', saved).filter(x => x.id !== id);
         store('darts.matches', saved);
+        honours.forget(id);
         renderHome();
+        sync.soon();
       }
     }
   });
@@ -1015,4 +1017,10 @@
   renderTabs();
   Speech.listener({pill: $('#mic'), want: wantVoice, onResult: heardVoice});
   go('home');
+  // Adresse mit #verbinden: gleich zum Feld für den Schlüssel
+  if (location.hash === '#verbinden') {
+    go('options');
+    $('.sync-card').scrollIntoView({block: 'center'});
+    $('#f-token')?.focus({preventScroll: true});
+  }
 })();

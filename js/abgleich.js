@@ -191,6 +191,7 @@
       else if (act === 'now') run();
       else if (act === 'off') { localStorage.removeItem('darts.sync'); status = 'Getrennt. Auf diesem Gerät bleibt alles erhalten.'; app.redraw(); }
     });
+    $('#options').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'f-token') connect(); });
     $('#options').addEventListener('change', e => {
       if (e.target.id !== 'f-myname') return;
       Object.assign(app.active(), {name: e.target.value.trim() || PLACEHOLDER, upd: Date.now()});

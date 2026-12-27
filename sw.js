@@ -1,5 +1,5 @@
 /* Erzeugt von tools/handy.py. Die App liegt auf dem Handy und startet ohne Internet. */
-const VERSION = 'jd-handy-26f0be4189';
+const VERSION = 'jd-handy-a9972cc90a';
 const FILES = ["./", "css/handy.css", "css/style.css", "icon-192.png", "icon-512.png", "icon-maskable.png", "js/abgleich.js", "js/app.js", "js/bot.js", "js/dartpad.js", "js/engine.js", "js/erfolge-ui.js", "js/erfolge.js", "js/handy.js", "js/players.js", "js/sound.js", "js/speech.js", "js/statistik-ui.js", "js/training-ui.js", "js/training.js", "js/trikots.js", "manifest.webmanifest", "index.html"];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION)
