@@ -172,7 +172,7 @@
              <div class="hitrow">${[0, 1, 2, 3].map(n => `<button type="button" data-hits="${n}"${n > max ? ' disabled' : ''}>${n}</button>`).join('')}</div>`;
       $('#tr-body').innerHTML = `<div class="train">
         <section class="card player turn">
-          <h2>${g.name}</h2><div class="sub">${esc(who().name)} · ${describe(s.game, s.opts)}</div>
+          <h2>${g.name}</h2><div class="sub">${esc(who().name)}${window.HANDY ? '' : ' · ' + describe(s.game, s.opts)}</div>
           <div class="legs">${v.chips.map(c => `<span>${c}</span>`).join('')}</div>
           <div class="tlabel">${v.label}</div>
           <div class="rest num">${v.big}</div>

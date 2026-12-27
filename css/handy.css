@@ -61,10 +61,8 @@ body.handy .keys:not([hidden]) ~ .skip{display:none}
 
 /* Zahlenfeld */
 .hpad{display:flex;flex-direction:column;gap:5px}
-.hpad .q{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 .hpad .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .hpad button{height:clamp(38px,5.8vh,52px);border-radius:12px;background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:800;font-size:22px}
-.hpad .q button{height:clamp(32px,4.6vh,40px);font-size:15px}
 .hpad button:active{background:var(--soft);transform:translateY(2px)}
 .hpad .ok{background:var(--accent);border-color:var(--accent);color:#fff}
 body.handy .match .hpad{grid-area:pad}
