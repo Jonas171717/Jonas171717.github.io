@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jones Darts</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23d62f3f'/%3E%3Ccircle cx='20' cy='20' r='11' fill='%23fff'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%23d62f3f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d62f3f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="css/handy.css">
+</head>
+<body class="handy" data-mode="light" data-farbe="rot">
+
+<!-- ================= Startseite ================= -->
+<main class="screen on" id="home">
+  <div class="page">
+    <header class="head">
+      <div class="logo heavy"><span data-logo></span>Jones <em>Darts</em></div>
+      <div class="swatches" role="group" aria-label="Farbe">
+        <button data-color="rot" aria-label="Rot" style="background:#d62f3f"></button>
+        <button data-color="gruen" aria-label="Grün" style="background:#0f8a5b"></button>
+        <button data-color="orange" aria-label="Orange" style="background:#e2700c"></button>
+      </div>
+      <button class="round" data-act="sound" aria-label="Ansage an oder aus"></button>
+      <button class="round" data-act="mode" aria-label="Hell oder dunkel"></button>
+    </header>
+    <nav class="tabs" data-tabs="home"></nav>
+    <section class="card umzug" id="umzug" hidden></section>
+    <div class="grid">
+      <section class="card">
+        <span class="kicker">Jetzt spielbar</span>
+        <h2>Schnellmatch</h2>
+        <p class="mute">501, 301 oder 101, gegen den Computer oder gegen einen Menschen.</p>
+        <div class="row-end"><button class="btn" data-act="setup">Neues Match</button><button class="btn ghost" data-act="training">Training</button></div>
+      </section>
+      <section class="card saved">
+        <span class="kicker">Deine Matches</span>
+        <ul id="saved"></ul>
+        <button class="btn ghost" id="homestats" data-act="homestats" hidden>Alle Statistiken</button>
+      </section>
+      <section class="card me-card">
+        <span class="kicker">Dein Trikot</span>
+        <div class="shirtbox" id="homeshirt"></div>
+        <div class="trikots" id="hometrikots" role="group" aria-label="Trikot wählen"></div>
+      </section>
+      <section class="card">
+        <span class="kicker">Saison 2027</span>
+        <h2>Turniere</h2>
+        <p class="mute" id="homewm"></p>
+        <div class="row-end"><button class="btn" data-event="wm">Darts-WM</button><button class="btn ghost" data-act="events">Alle Turniere</button></div>
+      </section>
+      <section class="card">
+        <span class="kicker">Von ganz unten</span>
+        <h2>Karriere</h2>
+        <p class="mute" id="homecareer"></p>
+        <div class="row-end"><button class="btn" data-act="career">Zur Karriere</button></div>
+      </section>
+    </div>
+    <p class="warn" id="nostore" hidden>Dein Browser lässt hier kein Speichern zu. Matches gehen beim Schließen verloren.</p>
+  </div>
+</main>
+
+<!-- ================= Neues Match ================= -->
+<main class="screen" id="setup">
+  <form class="page narrow" id="setupform">
+    <header class="head">
+      <button type="button" class="btn ghost back" data-act="home">← Zurück</button>
+      <div class="logo heavy"><span data-logo></span>Neues <em>Match</em></div>
+    </header>
+    <div class="setup">
+      <section class="card">
+        <h3>Spiel</h3>
+        <div class="seg" data-field="start"><button type="button" data-v="501">501</button><button type="button" data-v="301">301</button><button type="button" data-v="101">101</button></div>
+        <h3>Gegner</h3>
+        <div class="seg" data-field="type"><button type="button" data-v="pro">Profi</button><button type="button" data-v="computer">Computer</button><button type="button" data-v="human">Mensch</button></div>
+        <label>Dein Spieler<select id="f-me"></select></label>
+        <div class="group" data-for="pro">
+          <label>Profi
+            <span class="stepper"><input id="f-pro" list="prolist" autocomplete="off" placeholder="Namen eintippen" required><button type="button" class="wide" data-act="randompro">Zufall</button></span>
+          </label>
+          <datalist id="prolist"></datalist>
+          <label>Dein Average heute
+            <span class="stepper"><button type="button" data-step="myAvg:-1">−</button><input id="f-myAvg" type="number" min="15" max="110" required><button type="button" data-step="myAvg:1">+</button></span>
+          </label>
+          <p class="preview" id="f-preview" aria-live="polite"></p>
+        </div>
+        <div class="group" data-for="computer">
+          <label>Name des Gegners<input id="f-opp" maxlength="20" required></label>
+          <label>Average des Computers
+            <span class="stepper"><button type="button" data-step="avg:-1">−</button><input id="f-avg" type="number" min="15" max="110" required><button type="button" data-step="avg:1">+</button></span>
+            <small class="mute">Seine Tagesform schwankt ein wenig darum.</small>
+          </label>
+        </div>
+        <div class="group" data-for="human">
+          <label>Name des Gegners<input id="f-guest" list="ownlist" maxlength="20" autocomplete="off" required></label>
+          <datalist id="ownlist"></datalist>
+        </div>
+      </section>
+      <section class="card">
+        <h3>Länge</h3>
+        <label>Legs zum Gewinnen <small class="mute">(bei Sätzen: je Satz)</small>
+          <span class="stepper"><button type="button" data-step="legs:-1">−</button><input id="f-legs" type="number" min="1" max="15" required><button type="button" data-step="legs:1">+</button></span>
+        </label>
+        <label>Sätze zum Gewinnen <small class="mute">(1 = ohne Sätze)</small>
+          <span class="stepper"><button type="button" data-step="sets:-1">−</button><input id="f-sets" type="number" min="1" max="7" required><button type="button" data-step="sets:1">+</button></span>
+        </label>
+        <h3>Wer beginnt?</h3>
+        <div class="seg" data-field="starter"><button type="button" data-v="me">Ich</button><button type="button" data-v="opp">Gegner</button><button type="button" data-v="random">Zufall</button></div>
+        <label>Bühne
+          <select id="f-stage">
+            <option value="quick">Schnellmatch</option><option value="wm">Darts-WM</option><option value="pl">Premier League</option>
+            <option value="matchplay">World Matchplay</option><option value="slam">Grand Slam</option><option value="euro">European Tour</option>
+          </select>
+        </label>
+        <label class="check"><input id="f-dbl" type="checkbox"> Doppelquote erfassen <small class="mute">(fragt nach den Darts aufs Doppel)</small></label>
+        <button class="btn start" type="submit">Match starten</button>
+      </section>
+    </div>
+  </form>
+</main>
+
+<!-- ================= Profis ================= -->
+<main class="screen" id="pros">
+  <div class="page">
+    <header class="head"><button type="button" class="btn ghost back" data-act="home">← Zurück</button><div class="logo heavy"><span data-logo></span>Die <em>Profis</em></div></header>
+    <div class="filters">
+      <input id="p-search" type="search" placeholder="Name oder Spitzname" aria-label="Profis durchsuchen">
+      <select id="p-nation" aria-label="Nation"></select>
+      <label class="check"><input type="checkbox" id="p-wm"> nur WM-Teilnehmer</label>
+      <label class="myavg">Dein Average <input type="number" id="p-avg" min="15" max="110"></label>
+    </div>
+    <section class="card table"><table id="p-table"></table></section>
+    <p class="mute source" id="p-source"></p>
+  </div>
+</main>
+
+<!-- ================= Mein Spieler ================= -->
+<main class="screen" id="mine">
+  <div class="page">
+    <header class="head"><button type="button" class="btn ghost back" data-act="home">← Zurück</button><div class="logo heavy"><span data-logo></span>Meine <em>Spieler</em></div></header>
+    <div class="mine">
+      <section class="card ownlist">
+        <h3>Spieler</h3>
+        <ul id="m-list"></ul>
+        <div class="row-end"><button class="btn" data-act="newplayer">Neuer Spieler</button></div>
+      </section>
+      <section class="card form">
+        <label>Name<input id="m-name" maxlength="20"></label>
+        <label>Spitzname<input id="m-nick" maxlength="24" placeholder="z.B. The Hammer"></label>
+        <label>Nation<select id="m-nat"></select></label>
+        <div class="trwahl">Trikot<div class="trikots" id="m-trikots" role="group" aria-label="Trikot wählen"></div></div>
+        <small class="mute">Ein neuer Spieler kann sofort im Schnellmatch, in Turnieren und im Training antreten. In der Karriere spielt er nur mit, wenn du ihn dort auswählst.</small>
+        <div class="row-end">
+          <button class="btn" data-act="useplayer" id="m-use">Als aktiven Spieler nutzen</button>
+          <button class="btn ghost" data-act="deleteplayer" id="m-delete">Löschen</button>
+        </div>
+      </section>
+      <section class="card preview-card">
+        <div class="shirtbox" id="m-shirt"></div>
+        <div class="row-end center"><span class="ava big" id="m-ava" title="Foto wählen"></span></div>
+        <div class="row-end center"><button type="button" class="btn" data-act="photo">Foto hochladen</button><button type="button" class="btn ghost" data-act="nophoto" id="m-nophoto">Entfernen</button></div>
+      </section>
+      <section class="card wocard">
+        <h3>Dein Walk-on</h3>
+        <div class="wo-pick" id="m-wocolor" role="group" aria-label="Lichtfarbe"></div>
+        <div class="wo-pick words" id="m-woeffect" role="group" aria-label="Effekt"></div>
+        <label class="check"><input type="checkbox" id="m-wofog"> Nebel</label>
+        <div class="row-end music"><button type="button" class="btn ghost" data-act="music">Musik wählen</button><button type="button" class="btn ghost" data-act="listen" id="m-listen">Anhören</button><button type="button" class="btn ghost" data-act="musicoff" id="m-musicoff" hidden>Entfernen</button><button type="button" class="btn" data-act="wotest">Walk-on ansehen</button></div>
+        <small class="mute" id="m-music"></small>
+        <input type="file" id="pickmusic" accept="audio/*" hidden>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ================= Karriere ================= -->
+<main class="screen" id="career">
+  <div class="page">
+    <header class="head"><button type="button" class="btn ghost back" id="k-back" data-act="home">← Zurück</button>
+      <div class="logo heavy"><span data-logo></span><span id="k-title"></span></div><b class="mute" id="k-date"></b>
+      <div class="kmenu" id="k-menubox">
+        <button type="button" class="btn" id="k-menubtn" data-act="kmenu" aria-haspopup="true" aria-expanded="false">☰ Menü<b id="k-badge" hidden></b></button>
+        <div class="kmenu-list" id="k-menu" hidden></div>
+      </div></header>
+    <div id="k-body"></div>
+  </div>
+</main>
+
+<!-- ================= Training ================= -->
+<main class="screen" id="training">
+  <div class="page">
+    <header class="head"><button type="button" class="btn ghost back" id="tr-back" data-act="home">← Zurück</button><div class="logo heavy"><span data-logo></span><span id="tr-title"></span></div>
+      <div class="trtools" id="tr-tools">
+        <button type="button" class="btn ghost" data-act="troute" id="tr-route"></button>
+        <button type="button" class="btn ghost" data-act="tundo" id="tr-undo">Rückgängig</button>
+        <button type="button" class="btn ghost" data-act="sound" title="Ansage an oder aus" aria-label="Ansage an oder aus"></button>
+      </div></header>
+    <div id="tr-body"></div>
+  </div>
+</main>
+
+<!-- ================= Erfolge ================= -->
+<main class="screen" id="honours">
+  <div class="page">
+    <header class="head"><button type="button" class="btn ghost back" data-act="home">← Zurück</button><div class="logo heavy"><span data-logo></span>Meine <em>Erfolge</em></div></header>
+    <div id="h-body"></div>
+  </div>
+</main>
+
+<!-- ================= Statistiken ================= -->
+<main class="screen" id="stats">
+  <div class="page">
+    <header class="head"><button type="button" class="btn ghost back" data-act="home">← Zurück</button><div class="logo heavy"><span data-logo></span>Meine <em>Statistiken</em></div></header>
+    <div id="s-body"></div>
+  </div>
+</main>
+
+<!-- ================= Einstellungen ================= -->
+<main class="screen" id="options">
+  <div class="page">
+    <header class="head"><button type="button" class="btn ghost back" data-act="home">← Zurück</button><div class="logo heavy"><span data-logo></span>Ein<em>stellungen</em></div></header>
+    <div id="o-body"></div>
+  </div>
+</main>
+
+<!-- ================= Turnierkalender ================= -->
+<main class="screen" id="events">
+  <div class="page">
+    <header class="head"><button type="button" class="btn ghost back" data-act="home">← Zurück</button><div class="logo heavy"><span data-logo></span>Turniere <em>2027</em></div></header>
+    <div id="ev-list"></div>
+  </div>
+</main>
+
+<!-- ================= Ein Turnier ================= -->
+<main class="screen" id="tour">
+  <div class="page">
+    <header class="head"><button type="button" class="btn ghost back" id="t-back" data-act="events">← Zurück</button>
+      <div class="logo heavy"><span data-logo></span><span id="t-title"></span></div></header>
+
+    <div class="t-new" id="t-new">
+      <section class="card">
+        <h3>Deine Anmeldung</h3>
+        <label>Dein Spieler<select id="f-tme"></select></label>
+        <div class="group" id="t-matebox">
+          <label>Dein Partner<select id="f-tmate"></select></label>
+          <small class="mute" id="t-matehint"></small>
+        </div>
+        <label>Dein Average heute
+          <span class="stepper"><button type="button" data-step="tAvg:-1">−</button><input id="f-tAvg" type="number" min="15" max="110"><button type="button" data-step="tAvg:1">+</button></span>
+          <small class="mute">Gilt für das ganze Turnier. Littler spielt etwa 5 Punkte mehr.</small>
+        </label>
+        <h3>Länge</h3>
+        <div class="seg" data-field="tLength"><button type="button" data-v="original">Original</button><button type="button" data-v="verkuerzt">Verkürzt</button><button type="button" data-v="jones">Jones</button></div>
+        <small class="mute">Original: echte Distanzen · Verkürzt: First to 4 Legs · Jones: First to 2 Legs</small>
+        <div class="group" id="t-drawbox">
+          <h3>Auslosung</h3>
+          <div class="seg" data-field="tDraw"><button type="button" data-v="echt">Echte von 2027</button><button type="button" data-v="neu">Neu auslosen</button></div>
+        </div>
+        <label class="check"><input id="f-tdbl" type="checkbox"> Doppelquote erfassen</label>
+        <button class="btn start" type="button" data-act="tstart">Turnier starten</button>
+      </section>
+      <section class="card">
+        <h3 id="t-when"></h3>
+        <p id="t-about"></p>
+        <table id="t-format"></table>
+        <p class="mute" id="t-assumed"></p>
+      </section>
+    </div>
+
+    <div class="t-run" id="t-run">
+      <section class="tnext wall" id="t-next"></section>
+      <nav class="rounds" id="t-chips" aria-label="Zu einer Runde springen"></nav>
+      <section class="card tbody" id="t-body"></section>
+    </div>
+  </div>
+</main>
+
+<!-- ================= Match ================= -->
+<main class="screen" id="match">
+  <div class="match wall">
+    <section class="card player" data-player="0"></section>
+    <section class="card player" data-player="1"></section>
+    <div class="side">
+      <section class="card info">
+        <div class="info-top"><h3>Spielinfos</h3>
+          <div>
+            <button class="round" data-act="undo" title="Letzte eigene Aufnahme zurücknehmen" aria-label="Rückgängig"></button>
+            <button class="round" data-act="sound" title="Ansage an oder aus" aria-label="Ansage an oder aus"></button>
+            <button class="round" data-act="home" title="Pausieren und speichern" aria-label="Pausieren und speichern"></button>
+          </div>
+        </div>
+        <div class="facts">
+          <div><small>Spiel</small><span id="i-game"></span></div>
+          <div><small>First to</small><span id="i-length"></span></div>
+          <div><small>Gerade</small><span id="i-now"></span></div>
+        </div>
+      </section>
+      <section class="boardcard wall">
+        <div class="banner heavy" id="banner"></div>
+        <div class="board" id="board"></div>
+        <div class="caller heavy" id="caller" aria-live="polite"></div>
+        <div class="keys" id="m-pad" hidden></div>
+        <button class="btn skip" data-act="skip" hidden>Überspringen (Leertaste)</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ================= Ergebnis ================= -->
+<main class="screen" id="result">
+  <div class="page narrow">
+    <header class="head"><div class="logo heavy"><span data-logo></span>Game <em>Shot</em></div></header>
+    <section class="card resultcard">
+      <div class="winner wall" id="r-head"></div>
+      <table id="r-table"></table>
+      <div class="row-end center">
+        <button class="btn" data-act="rematch">Revanche</button>
+        <button class="btn ghost" data-act="undo">Letzte Aufnahme korrigieren</button>
+        <button class="btn ghost" data-act="home" id="r-home">Zur Startseite</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="walkon" id="walkon" hidden role="dialog" aria-label="Walk-on">
+  <div class="wo-stage wall">
+    <div class="wo-hall"></div>
+    <div class="wo-show" aria-hidden="true"></div>
+    <div class="wo-screen"><small class="wo-title"></small><div class="wo-nick"></div><div class="wo-name heavy"></div></div>
+    <div class="wo-card"></div>
+    <div class="wo-fog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wo-buttons"><button type="button" class="btn" data-wo="next">Weiter (Leertaste)</button><button type="button" class="btn ghost" data-wo="all">Überspringen (Esc)</button></div>
+  </div>
+</div>
+
+<button type="button" id="mic" hidden></button>
+<div class="overlay" id="ask" hidden>
+  <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="ask-title">
+    <h2 id="ask-title"></h2>
+    <div id="ask-body"></div>
+    <div class="row-end center" id="ask-buttons"></div>
+  </div>
+</div>
+
+<input type="file" id="pick" accept="image/*" hidden>
+
+<script src="js/trikots.js"></script>
+<script src="js/handy.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/dartpad.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/players.js"></script>
+<script src="js/training.js"></script>
+<script src="js/training-ui.js"></script>
+<script src="js/erfolge.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/erfolge-ui.js"></script>
+<script src="js/statistik-ui.js"></script>
+<script src="js/abgleich.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

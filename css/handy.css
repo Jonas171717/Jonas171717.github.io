@@ -1,0 +1,116 @@
+/* Handy (Hochformat). Kommt nach style.css und wird nur in der gebauten handy/index.html geladen. */
+body.handy{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body.handy .page,body.handy .page.narrow{width:100%;min-width:0;min-height:0;padding:10px 10px 18px;gap:10px}
+body.handy .head{gap:6px;flex-wrap:wrap}
+body.handy .logo{font-size:18px;gap:6px}
+body.handy .logo svg{width:28px;height:28px}
+body.handy .swatches{margin-right:2px}
+body.handy .btn:hover{filter:none}
+
+/* Start: nur Schnellmatch mit Training und deine Matches */
+body.handy .grid{display:flex;flex-direction:column;flex:none;gap:12px}
+body.handy .grid>.card:nth-child(n+3){display:none}
+body.handy .grid .card{flex:none;overflow:visible;padding:16px}
+body.handy .grid h2{font-size:26px}
+body.handy #saved{overflow:visible}
+body.handy #saved b{white-space:normal}
+body.handy .tabs button{flex:1}
+
+/* Neues Match */
+body.handy .setup{grid-template-columns:1fr;gap:12px}
+body.handy .setup .card{padding:14px}
+body.handy [data-field="type"] [data-v="pro"],body.handy [data-for="pro"]{display:none}
+
+/* Match: oben die Infos, darunter beide Spieler, die Scheibe, unten die Eingabe */
+body.handy .match{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(110px,1fr) auto;grid-auto-rows:auto;
+  grid-template-areas:"info info" "p0 p1" "board board" "pad pad";gap:8px;padding:8px;min-height:0;height:100%}
+body.handy .side{display:contents}
+body.handy .info{grid-area:info;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px}
+body.handy .info-top{order:2;margin:0}
+body.handy .info-top h3{display:none}
+body.handy .info-top>div{gap:6px}
+body.handy .facts{flex:1;gap:5px}
+body.handy .facts div{padding:4px 2px;font-size:12px}
+body.handy .facts small{font-size:9px}
+body.handy .match .player[data-player="0"]{grid-area:p0}
+body.handy .match .player[data-player="1"]{grid-area:p1}
+body.handy .match .player{min-width:0;padding:8px 6px;gap:3px;border-radius:16px}
+body.handy .match .player .ava,body.handy .match .player .pair,body.handy .match .player .sub{display:none}
+body.handy .match .player h2{font-size:16px}
+body.handy .legs span{font-size:11px;padding:2px 8px}
+body.handy .match .player .rest{font-size:clamp(46px,min(17vw,9.5vh),84px);margin:0}
+body.handy .match .say{font-size:13px;min-height:2.6em;line-height:1.3}
+body.handy .entry{height:42px}
+body.handy .match .player .entry input{font-size:26px;border-width:2px}
+body.handy .match .player .entry.free{display:none}
+body.handy .darts3{gap:4px}
+body.handy .darts3 span{width:30px;height:32px;font-size:13px;border-radius:8px}
+body.handy .darts3 b{min-width:26px;font-size:16px}
+body.handy .avgbox{width:100%;border-radius:12px;padding:3px 0}
+body.handy .avgbox small{font-size:9px;letter-spacing:.04em}
+body.handy .avgbox b{font-size:17px}
+body.handy .boardcard{grid-area:board;padding:6px;border-radius:16px}
+body.handy .banner{font-size:13px}
+body.handy .caller{font-size:19px;min-height:24px}
+body.handy .keys{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+body.handy .keys button{height:clamp(34px,5.6vh,48px);font-size:14px}
+body.handy .keys .miss{font-size:10px}
+body.handy .skip{right:6px;bottom:auto;top:6px;font-size:11px;padding:5px 9px}
+body.handy .keys:not([hidden]) ~ .skip{display:none}
+
+/* Zahlenfeld */
+.hpad{display:flex;flex-direction:column;gap:5px}
+.hpad .q{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.hpad .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.hpad button{height:clamp(38px,5.8vh,52px);border-radius:12px;background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:800;font-size:22px}
+.hpad .q button{height:clamp(32px,4.6vh,40px);font-size:15px}
+.hpad button:active{background:var(--soft);transform:translateY(2px)}
+.hpad .ok{background:var(--accent);border-color:var(--accent);color:#fff}
+body.handy .match .hpad{grid-area:pad}
+body.handy .match:has(.entry.free) .hpad{display:none}
+body.handy .match:not(:has(.entry:not(.inactive-space))) .hpad{visibility:hidden}
+body.handy #training:not(:has(.entry:not(.free))) .hpad{display:none}
+
+/* Ergebnis und Dialoge */
+body.handy .resultcard{padding:10px}
+body.handy #r-table th{font-size:14px}
+body.handy #r-table td{font-size:13px;width:33%}
+body.handy .overlay{padding:12px}
+
+/* Training */
+body.handy #training .page{flex:none;height:auto}
+body.handy .screen#training{align-items:flex-start}
+body.handy #tr-body{flex:none}
+body.handy .tgrid{grid-template-columns:1fr}
+body.handy .train{display:flex;flex-direction:column;flex:none;min-height:0;gap:10px}
+body.handy .train .player{flex:none;min-height:0;padding:10px}
+body.handy .train .rest{font-size:clamp(60px,22vw,110px);margin:0}
+body.handy .train .quick,body.handy .train .entry button[type=submit]{display:none}
+body.handy .train .entry.free{display:none}
+body.handy .train .boardcard{flex:none;height:54vh;min-height:330px}
+body.handy #training:has(.entry:not(.free)) .train .boardcard{display:none}
+body.handy .train .stats b{font-size:15px}
+body.handy .hitrow button{height:64px;font-size:30px}
+body.handy .trtools{gap:6px}
+body.handy .trtools .btn{padding:8px 10px;font-size:13px}
+body.handy .tlog{padding:12px;overflow-x:auto}
+
+/* Statistiken */
+body.handy .hbar>*{width:100%;min-width:0}
+body.handy .hbar .seg{min-width:0}
+body.handy .seg.wrap button{padding:7px 8px;font-size:13px}
+body.handy .stathead{grid-template-columns:1fr}
+body.handy .stathead .tiles,body.handy .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.handy .bigavg b{font-size:60px}
+body.handy #s-body .pad{padding:12px;min-width:0;overflow-x:auto}
+body.handy .ktable{font-size:12px}
+body.handy .ktable td,body.handy .ktable th{padding:4px 3px}
+body.handy .bars li{grid-template-columns:52px minmax(0,1fr) 76px}
+body.handy .trend{font-size:30px;min-height:110px}
+
+/* Einstellungen */
+body.handy .o-walk{display:none}
+
+/* Mikrofon-Anzeige oben, unten liegt das Zahlenfeld */
+body.handy #mic{top:4px;bottom:auto;font-size:12px;padding:6px 14px}
+body.handy.mic-on .screen.on{padding-bottom:0;padding-top:36px}
