@@ -23,7 +23,7 @@
   settings.setup = Object.assign({start: '501', type: 'pro', opp: 'Computer', avg: 44, pro: 'Luke Littler', myAvg: 44,
     guest: 'Gast', legs: 3, sets: 1, starter: 'me', stage: 'quick', dbl: true,
     tLength: 'verkuerzt', tDraw: 'echt', kLength: 'verkuerzt', kTab: 'news', kRank: 'oom',
-    trWho: '', trRange: '2-40', trDarts: '6', trFail: 'bleibt', trStart: '121', trFoe: 'solo', trBot: '40', trRival: '', trRing: 'single', trRoute: true, sWho: '', sTab: 'cups', sKind: 'alle', sGame: 'alle'}, settings.setup);
+    trWho: '', trRange: '2-40', trDarts: '6', trFail: 'bleibt', trStart: '121', trFoe: 'solo', trBot: '40', trRival: '', dWho: '', trRing: 'single', trRoute: true, sWho: '', sTab: 'cups', sKind: 'alle', sGame: 'alle'}, settings.setup);
   // Die frühere Länge "Kurz" heißt jetzt "Jones"
   for (const key of ['tLength', 'kLength']) if (settings.setup[key] === 'kurz') settings.setup[key] = 'jones';
   // Eigene Spieler; der erste hat die Kennung "du" (so heißt auch sein Foto)
@@ -33,7 +33,7 @@
   let editing = settings.activeId;
   const edited = () => settings.players.find(p => p.id === editing) || active();
   let saved = load('darts.matches', []);
-  let tours, career, trainer, honours, walk, statistik, umzug, sync;   // Turniere, Karriere, Training, Erfolge, Walk-on, Statistik, Abgleich: eigene Dateien
+  let tours, career, trainer, honours, walk, statistik, umzug, sync, daily;   // Turniere, Karriere, Training, Erfolge, Walk-on, Statistik, Abgleich: eigene Dateien
   const handy = !!window.HANDY;                                  // die schlanke Fassung fürs Handy (js/handy.js)
   const saveSettings = () => store('darts.settings', settings);
 
@@ -43,6 +43,7 @@
     if (!state.done || match.cfg.tour) saved.unshift({id: match.id, cfg: match.cfg, visits: match.visits, updated: Date.now()});
     store('darts.matches', saved);
     honours.recordMatch(match);
+    daily.check();
     if (state.done && match.cfg.challenge) career.challengeDone(match);
   }
 
@@ -254,6 +255,7 @@
     umzug?.render();
     $('#homewm').textContent = tours.summary();
     $('#homecareer').textContent = career.summary();
+    daily?.render();
     saved = load('darts.matches', saved);
     const quickMatches = saved.filter(m => !m.cfg.tour);
     const played = honours?.recent(10) || [];
@@ -930,6 +932,7 @@
         saved = load('darts.matches', saved).filter(x => x.id !== id);
         store('darts.matches', saved);
         honours.forget(id);
+        daily.check();
         renderHome();
         sync.soon();
       }
@@ -985,7 +988,7 @@
   tours = TourUI({$, $$, esc, de, load, store, settings, saveSettings, active, limit, go, openMatch, startMatch, confirmDialog,
     paintPhotos, syncSegments, matches: () => saved, removeMatches, career});
   trainer = TrainingUI({$, esc, load, store, settings, saveSettings, active, go, say, react, boardSvg, choose, confirmDialog, syncSegments,
-    record: s => honours.recordTraining(s)});
+    record: s => { honours.recordTraining(s); daily.check(); }});
   walk = WalkOn({$, esc, de, settings, slug, paintPhotos, bestVoice});
   honours = ErfolgeUI({$, esc, de, load, store, settings, saveSettings, active, go, applyLook, confirmDialog, syncSegments, hush,
     cards: () => sync.card(),
@@ -999,6 +1002,7 @@
   statistik = StatistikUI({$, esc, de, load, settings, saveSettings, active, syncSegments, history: () => honours.history()});
   umzug = Umzug({box: $('#umzug'), wanted: () => settings.mic, pack: honours.packAll, unpack: Erfolge.unpack, apply: honours.applyData,
     confirm: confirmDialog, flash: () => location.reload()});
+  daily = Daily({$, esc, load, store, settings, saveSettings, active, history: () => honours.history(), changed: () => sync.soon()});
   sync = Abgleich({$, esc, load, store, settings, saveSettings, active, handy,
     drills: list => trainer.drills(list),
     redraw: () => { if (screen === 'options') honours.renderOptions(); },

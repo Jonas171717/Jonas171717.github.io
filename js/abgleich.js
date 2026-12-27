@@ -27,7 +27,9 @@
     const stats = union(local.stats, remote.stats || [], 'id', newer).filter(alive('s:', 'id')).sort(order).slice(0, STATS_MAX);
     const drills = union(local.drills, remote.drills || [], 'sid', newer).filter(alive('t:', 'sid')).sort(order).slice(0, DRILLS_MAX);
     const players = union(local.players, remote.players || [], 'id', player).filter(p => !(('p:' + p.id) in weg && weg['p:' + p.id] >= (p.upd || 0)));
-    return {v: 1, stats, drills, players: players.length ? players : local.players, weg};
+    const daily = {...local.daily};                                  // Daily Challenges: je Haken gilt der neuere
+    for (const [k, x] of Object.entries(remote.daily || {})) if (!daily[k] || x.upd >= daily[k].upd) daily[k] = x;
+    return {v: 1, stats, drills, players: players.length ? players : local.players, weg, daily};
   }
 
   /* Gleicher Inhalt, egal in welcher Reihenfolge */
@@ -35,7 +37,7 @@
     : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v;
   const byKey = key => (a, b) => String(a[key]) < String(b[key]) ? -1 : 1;
   const canon = d => JSON.stringify(sorted({stats: [...(d.stats || [])].sort(byKey('id')), drills: [...(d.drills || [])].sort(byKey('sid')),
-    players: [...(d.players || [])].sort(byKey('id')), weg: d.weg || {}}));
+    players: [...(d.players || [])].sort(byKey('id')), weg: d.weg || {}, daily: d.daily || {}}));
   const same = (a, b) => canon(a) === canon(b);
 
   const toBase64 = bytes => {
@@ -88,11 +90,12 @@
 
     /* ---------- Stand auf diesem Gerät ---------- */
     const read = () => ({v: 1, stats: load('darts.stats', []), drills: load('darts.training', {}).history || [],
-      players: settings.players, weg: load('darts.weg', {})});
+      players: settings.players, weg: load('darts.weg', {}), daily: load('darts.daily', {})});
 
     function write(data) {
       store('darts.stats', data.stats);
       store('darts.weg', data.weg);
+      store('darts.daily', data.daily);
       app.drills(data.drills);
       settings.players = data.players;
       if (!settings.players.some(p => p.id === settings.activeId)) settings.activeId = settings.players[0].id;

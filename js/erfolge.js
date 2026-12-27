@@ -7,10 +7,11 @@
   /* ---------- Was ein Mensch geworfen hat: je Spiel ein Eintrag ---------- */
   const COUNTS = ['points', 'darts', 'thrown', 'first9Points', 'first9Darts', 'doubles', 'coHit', 's180', 's140', 's100', 's60', 'legs', 'dd', 'sc'];
   const person = (pid, name, side) => ({pid, name, side, ...Object.fromEntries(COUNTS.map(k => [k, 0])), highFinish: 0, highVisit: 0, bestLeg: null,
-    f: {}, sf: {}, db: {}});                              // Treffer je Feld, davon beim Punkten, Doppel [Würfe, Treffer]
+    f: {}, sf: {}, db: {}, v: [], co: []});               // v = jede Aufnahme, co = Finishes [Zahl, Darts]; Treffer je Feld, davon beim Punkten, Doppel [Würfe, Treffer]
 
   function countVisit(p, score, darts, thrown) {
     p.points += score;
+    p.v.push(score);
     p.darts += darts;
     p.thrown += thrown;
     p.highVisit = Math.max(p.highVisit, score);
@@ -58,6 +59,7 @@
       if (v.d) countDarts(p, v.d, r.before, cfg.doubleIn && r.before === cfg.start);
       if (r.finish) {
         p.legs++;
+        p.co.push([r.before, darts]);
         p.highFinish = Math.max(p.highFinish, r.before);
         // Im Team hat niemand ein Leg allein gespielt
         if (!cfg.players[side].members) p.bestLeg = Math.min(p.bestLeg ?? Infinity, legDarts + darts);
@@ -86,14 +88,14 @@
         const q = st.turn ? rival : p;
         if (!q) return;
         q.thrown += 3;
-        if (x.ok) q.highFinish = Math.max(q.highFinish, st.rest);
+        if (x.ok) { q.highFinish = Math.max(q.highFinish, st.rest); q.co.push([st.rest, 3]); }
         return;
       }
       if (byScore) {
         const left = st.rest - x.score, finish = !x.bust && left === 0, bust = !!x.bust || left < 0 || left === 1;
         const darts = finish ? x.darts || Engine.minDarts(st.rest) : 3;
         countVisit(p, bust ? 0 : x.score, darts, x.d ? x.d.length : darts);
-        if (finish) p.highFinish = Math.max(p.highFinish, st.rest);
+        if (finish) { p.highFinish = Math.max(p.highFinish, st.rest); p.co.push([st.rest, darts]); }
         if (x.dbl != null) { p.doubles += x.dbl; if (finish) p.coHit++; }
         if (x.d) countDarts(p, x.d, st.rest, false);
       } else {

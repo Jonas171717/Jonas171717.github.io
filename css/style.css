@@ -58,6 +58,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .grid .card{padding:clamp(14px,2.4vh,22px);display:flex;flex-direction:column;gap:clamp(4px,1vh,10px);overflow:hidden}
 .grid h2{font-size:clamp(22px,4.4vh,36px)}
 .soon{opacity:.7}
+.daily{display:grid;grid-template-columns:minmax(150px,auto) repeat(3,minmax(0,1fr));gap:10px;padding:12px 14px;align-items:stretch;flex:none}
+.dhead{display:flex;flex-direction:column;justify-content:center;gap:2px}
+.dhead b{font-size:18px}
+.dhead small{color:var(--mute);font-weight:700}
+.ditem{display:flex;align-items:center;gap:10px;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:8px 10px;text-align:left;font-weight:700;font-size:14px;line-height:1.3}
+button.ditem{border-color:var(--line);cursor:pointer}
+.ditem.done{border-color:var(--accent)}
+.dbox{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;font-weight:900;color:#fff}
+.ditem.done .dbox{background:var(--accent);border-color:var(--accent)}
+.dtext small{display:block;color:var(--mute);font-weight:600;font-size:12px}
 #saved{list-style:none;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
 #saved li{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:8px 8px 8px 12px}
 #saved li div{margin-right:auto;min-width:0}
@@ -710,6 +720,7 @@ body.mic-on .screen.on{padding-bottom:42px}
   .match{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-rows:minmax(520px,auto)}
   .side{grid-column:1/-1}
   .grid{grid-template-columns:1fr 1fr;grid-template-rows:none}
+  .daily{grid-template-columns:1fr}
   .grid .me-card{grid-column:1/-1;grid-row:auto;min-height:420px}
   .setup{grid-template-columns:1fr}
 }
