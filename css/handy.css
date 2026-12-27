@@ -91,6 +91,8 @@ body.handy .train .boardcard{flex:none;height:54vh;min-height:330px}
 body.handy #training:has(.entry:not(.free)) .train .boardcard{display:none}
 body.handy .train .stats b{font-size:15px}
 body.handy .hitrow button{height:64px;font-size:30px}
+body.handy .hitrow.two button{font-size:19px;line-height:1.15}
+body.handy .train .sub{white-space:normal;overflow:visible;text-align:center}
 body.handy .trtools{gap:6px}
 body.handy .trtools .btn{padding:8px 10px;font-size:13px}
 body.handy .tlog{padding:12px;overflow-x:auto}

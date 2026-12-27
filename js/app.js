@@ -23,7 +23,7 @@
   settings.setup = Object.assign({start: '501', type: 'pro', opp: 'Computer', avg: 44, pro: 'Luke Littler', myAvg: 44,
     guest: 'Gast', legs: 3, sets: 1, starter: 'me', stage: 'quick', dbl: true,
     tLength: 'verkuerzt', tDraw: 'echt', kLength: 'verkuerzt', kTab: 'news', kRank: 'oom',
-    trWho: '', trRange: '2-40', trDarts: '6', trFail: 'bleibt', trRing: 'single', trRoute: true, sWho: '', sTab: 'cups', sKind: 'alle', sGame: 'alle'}, settings.setup);
+    trWho: '', trRange: '2-40', trDarts: '6', trFail: 'bleibt', trStart: '121', trFoe: 'solo', trBot: '40', trRival: '', trRing: 'single', trRoute: true, sWho: '', sTab: 'cups', sKind: 'alle', sGame: 'alle'}, settings.setup);
   // Die frühere Länge "Kurz" heißt jetzt "Jones"
   for (const key of ['tLength', 'kLength']) if (settings.setup[key] === 'kurz') settings.setup[key] = 'jones';
   // Eigene Spieler; der erste hat die Kennung "du" (so heißt auch sein Foto)

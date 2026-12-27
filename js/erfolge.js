@@ -76,9 +76,19 @@
   function trainingRecord(session, date = Date.now()) {
     if (!session.inputs.length) return null;
     const p = person(session.who, '', 0), byScore = Training.GAMES[session.game].input === 'score';
+    const race = Training.GAMES[session.game].input === 'check';
+    // Gegen einen eigenen Spieler zählt das Rennen für beide, Gast und Computer werden nicht gesammelt
+    const rival = race && session.opts.foe === 'human' && session.opts.rival ? person(session.opts.rival, '', 1) : null;
     session.inputs.forEach((x, i) => {
       const st = Training.replay({...session, inputs: session.inputs.slice(0, i)});
       if (st.done) return;
+      if (race) {
+        const q = st.turn ? rival : p;
+        if (!q) return;
+        q.thrown += 3;
+        if (x.ok) q.highFinish = Math.max(q.highFinish, st.rest);
+        return;
+      }
       if (byScore) {
         const left = st.rest - x.score, finish = !x.bust && left === 0, bust = !!x.bust || left < 0 || left === 1;
         const darts = finish ? x.darts || Engine.minDarts(st.rest) : 3;
@@ -92,7 +102,7 @@
       }
     });
     return {id: session.id, date, kind: 'training', game: session.game, title: Training.GAMES[session.game].name,
-      done: Training.replay(session).done, people: [p]};
+      done: Training.replay(session).done, people: rival ? [p, rival] : [p]};
   }
 
   /* ---------- Statistik eines eigenen Spielers ---------- */

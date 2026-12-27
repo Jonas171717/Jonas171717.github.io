@@ -566,7 +566,7 @@ body.mic-on .screen.on{padding-bottom:42px}
 .trtools [data-act="sound"].off{opacity:.4}
 #tr-body{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
 .trwho{max-width:320px}
-.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .tcard{padding:18px;display:flex;flex-direction:column;gap:10px}
 .tcard p{margin:0;font-size:14px;font-weight:600}
 .tcard .seg button{font-size:12px;padding:7px 2px}
@@ -580,6 +580,8 @@ body.mic-on .screen.on{padding-bottom:42px}
 .hitrow button{height:clamp(56px,11vh,96px);background:var(--soft);border:3px solid var(--accent);border-radius:16px;font-size:clamp(28px,5vh,42px);font-weight:800}
 .hitrow button:hover{background:var(--line)}
 .hitrow button:disabled{opacity:.3;cursor:default}
+.hitrow.two{grid-template-columns:1fr 1fr}
+.hitrow.two button{font-size:clamp(17px,3vh,26px)}
 .kname{display:flex;align-items:center;gap:10px}
 
 /* ---------- Walk-on ---------- */

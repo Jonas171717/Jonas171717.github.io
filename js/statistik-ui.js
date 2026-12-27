@@ -90,7 +90,7 @@
           const [, a, b] = key.split(':');
           if (game === 'checkout') return `${v}/10 (${a}, ${b} Darts)`;
           if (game === 'clock') return `${v} Darts (${{single: 'ganze Zahl', double: 'Doppel', triple: 'Triple'}[a]})`;
-          return game === 'g121' ? `${v}` : `${v} Punkte`;
+          return game === 'g121' ? `${v} (ab ${b || 121})` : game === 'race' ? `${v} Aufnahmen bis 60` : `${v} Punkte`;
         }).filter(Boolean).join(' · ');
         return `<tr><td>${g.name}</td><td class="num">${list.length}</td><td>${best || '–'}</td></tr>`;
       }).join('');
