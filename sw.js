@@ -1,6 +1,6 @@
 /* Erzeugt von tools/handy.py. Die App liegt auf dem Handy und startet ohne Internet. */
-const VERSION = 'jd-handy-6613d65fc5';
-const FILES = ["./", "css/handy.css", "css/style.css", "icon-192.png", "icon-512.png", "icon-maskable.png", "js/abgleich.js", "js/app.js", "js/bot.js", "js/daily.js", "js/dartpad.js", "js/engine.js", "js/erfolge-ui.js", "js/erfolge.js", "js/handy.js", "js/players.js", "js/sound.js", "js/speech.js", "js/statistik-ui.js", "js/training-ui.js", "js/training.js", "js/trikots.js", "manifest.webmanifest", "index.html"];
+const VERSION = 'jd-handy-08f463d478';
+const FILES = ["./", "css/handy.css", "css/style.css", "icon-192.png", "icon-512.png", "icon-maskable.png", "js/abgleich.js", "js/app.js", "js/bot.js", "js/daily.js", "js/dartpad.js", "js/engine.js", "js/erfolge-ui.js", "js/erfolge.js", "js/hallen.js", "js/handy.js", "js/karriere-extras.js", "js/karriere-ui.js", "js/karriere.js", "js/players-data.js", "js/players.js", "js/sound.js", "js/speech.js", "js/statistik-ui.js", "js/tour-ui.js", "js/training-ui.js", "js/training.js", "js/trikots.js", "js/turniere.js", "js/zimmer.js", "manifest.webmanifest", "index.html"];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION)
   .then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));

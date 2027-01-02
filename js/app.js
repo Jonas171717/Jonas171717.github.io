@@ -16,6 +16,7 @@
   function store(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); }
     catch { canStore = false; $('#nostore').hidden = false; }
+    if (key === 'darts.karriere' || key === 'darts.matches') sync?.touch();      // Spielstand für das andere Gerät
   }
   const settings = Object.assign({
     mode: 'light', color: 'rot', sound: true, volume: 1, voice: true, crowd: true, walkon: 'turniere', input: 'score'
@@ -75,7 +76,6 @@
     photos[id] = null;
     const own = load('darts.foto.' + id, null);
     if (own) { photos[id] = own; return; }
-    if (handy) return;                                  // am Handy gibt es keinen Ordner bilder/
     const img = new Image();
     img.onload = () => { photos[id] = `bilder/spieler/${id}.jpg`; paintPhotos(); };
     img.src = `bilder/spieler/${id}.jpg`;
@@ -92,6 +92,11 @@
   }
   let picking = null;
   const ownPhoto = id => !!load('darts.foto.' + id, null);
+  /* Am Handy sind die Spielerfotos aus dem privaten Speicher angekommen */
+  function photosArrived() {
+    for (const id of Object.keys(photos)) if (!photos[id]) delete photos[id];
+    paintPhotos();
+  }
   function removePhoto(id) {
     store('darts.foto.' + id, null);
     delete photos[id];
@@ -227,7 +232,7 @@
     if (name === 'options') honours.renderOptions();
     paintPhotos();
     honours.collect();
-    if (['home', 'result', 'stats', 'options'].includes(name)) sync?.soon();
+    if (['home', 'result', 'stats', 'options', 'career', 'tour'].includes(name)) sync?.soon();
   }
 
   /* Nur die Startseite hat Reiter: für alles, was dort keine eigene Kachel hat */
@@ -1011,7 +1016,18 @@
       else if (screen === 'stats') statistik.render();
       else if (screen === 'options' && !$('#options input:focus')) honours.renderOptions();
       paintPhotos();
-    }});
+    },
+    photosArrived,
+    busy: () => screen === 'match' || screen === 'result' || !$('#ask').hidden,
+    careerApplied: both => {                // die Karriere vom anderen Gerät ist da
+      saved = load('darts.matches', saved);
+      career.reload();
+      if (screen === 'home') renderHome();
+      else if (screen === 'career') career.render();
+      else if (screen === 'tour' && $('#t-back').dataset.act === 'career') go('career');
+      if (both) confirmDialog('Karriere abgeglichen', 'Auf beiden Geräten wurde weitergespielt. Es gilt der Stand vom anderen Gerät, weil er weiter oder neuer ist.', 'Verstanden');
+    },
+    careerKept: () => { if (screen !== 'match') confirmDialog('Karriere abgeglichen', 'Auf beiden Geräten wurde weitergespielt. Es gilt der Stand von diesem Gerät, weil er weiter oder neuer ist.', 'Verstanden'); }});
   // unter localhost: alles in Chrome ablegen, damit die App auch ohne Server aufgeht, und den Speicher nicht wegräumen lassen
   if (location.protocol.startsWith('http') && navigator.serviceWorker) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

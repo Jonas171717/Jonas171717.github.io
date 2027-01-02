@@ -120,7 +120,8 @@
     }
 
     const dataUrl = blob => new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(blob); });
-    const ownKeys = () => Object.keys(localStorage).filter(k => k.startsWith('darts.') && k !== 'darts.backup' && k !== 'darts.umgezogen' && k !== 'darts.sync');
+    const ownKeys = () => Object.keys(localStorage).filter(k => k.startsWith('darts.') && k !== 'darts.backup' && k !== 'darts.umgezogen' && k !== 'darts.sync'
+      && k !== 'darts.ksync' && k !== 'darts.karriere.vorher');
 
     async function packAll() {
       const local = Object.fromEntries(ownKeys().map(k => [k, localStorage.getItem(k)]));

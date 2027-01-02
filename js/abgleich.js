@@ -1,5 +1,6 @@
 /* Abgleich zwischen Laptop und Handy über einen privaten Speicher auf GitHub.
-   Dort liegen stand.json (Statistiken, Trainings-Bestwerte, Spieler) und caller.json (die Caller-Stimme fürs Handy).
+   Dort liegen stand.json (Statistiken, Trainings-Bestwerte, Spieler), karriere.json (die Karriere samt angefangener
+   Partie) sowie caller.json und fotos.json (Stimme und Spielerfotos fürs Handy).
    Der Schlüssel bleibt nur auf dem Gerät (darts.sync) und kommt nicht in die Sicherungsdatei. */
 (function (root) {
   'use strict';
@@ -40,6 +41,27 @@
     players: [...(d.players || [])].sort(byKey('id')), weg: d.weg || {}, daily: d.daily || {}}));
   const same = (a, b) => canon(a) === canon(b);
 
+  /* ---------- Karriere: ein Spielstand als Ganzes ---------- */
+  const isCareerMatch = m => !!(m.cfg?.tour?.career || m.cfg?.challenge);
+  const progress = c => c ? [c.year, c.pos, c.humans.reduce((n, h) => n + (c.p[h].results?.length || 0), 0)] : [0, 0, 0];
+
+  /** Hier und dort wurde weitergespielt: welcher Stand bleibt? first = dieses Gerät gleicht zum ersten Mal ab.
+      Bei derselben Karriere (oder beim ersten Mal) gewinnt, wer weiter ist, sonst der zuletzt gespielte. */
+  function pickCareer(local, remote, first) {
+    if (local.c && remote.c && (first || local.c.id === remote.c.id)) {
+      const a = progress(local.c), b = progress(remote.c), i = a.findIndex((n, k) => n !== b[k]);
+      if (i >= 0) return a[i] > b[i] ? 'hier' : 'dort';
+    }
+    return local.upd > remote.upd ? 'hier' : 'dort';
+  }
+
+  /* kurzer Fingerabdruck, um Änderungen zu erkennen */
+  const hash = text => {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(36) + '-' + text.length;
+  };
+
   const toBase64 = bytes => {
     let text = '';
     for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -50,7 +72,10 @@
   /* ---------- GitHub ---------- */
   const API = 'https://api.github.com';
   const REPO = 'jones-darts-daten';
-  const VOICE_CACHE = 'jones-darts-stimme';
+  const MEDIA = [
+    {file: 'caller.json', folder: 'sounds/caller/', ext: /^[\w-]+\.mp3$/, type: 'audio/mpeg', cache: 'jones-darts-stimme', key: 'stimme', what: 'Die Caller-Stimme'},
+    {file: 'fotos.json', folder: 'bilder/spieler/', ext: /^[\w-]+\.jpg$/, type: 'image/jpeg', cache: 'jones-darts-fotos', key: 'fotos', what: 'Die Spielerfotos'}
+  ];
 
   root.Abgleich = function (app) {
     const {$, esc, load, store, settings, saveSettings} = app;
@@ -103,28 +128,75 @@
       app.changed();
     }
 
-    /* ---------- Caller-Stimme: der Laptop legt sie ab, das Handy holt sie ---------- */
-    async function voice(cfg, files) {
-      const file = files.find(f => f.name === 'caller.json');
+    /* ---------- Caller-Stimme und Spielerfotos: der Laptop legt sie ab, das Handy holt sie ---------- */
+    async function media(cfg, files, m) {
+      const file = files.find(f => f.name === m.file);
       if (app.handy) {
-        if (!file || file.sha === cfg.stimme) return;
-        say('Die Caller-Stimme wird geladen …');
-        const clips = JSON.parse(await download(cfg, 'caller.json'));
-        const cache = await caches.open(VOICE_CACHE);
-        for (const [name, data] of Object.entries(clips))
-          if (/^[\w-]+\.mp3$/.test(name))
-            await cache.put(new URL('sounds/caller/' + name, location.href).href, new Response(fromBase64(data), {headers: {'Content-Type': 'audio/mpeg'}}));
-        store('darts.sync', {...cfg, stimme: file.sha});
+        if (!file || file.sha === config()?.[m.key]) return;
+        say(m.what + ' werden geladen …');
+        const packed = JSON.parse(await download(cfg, m.file));
+        const cache = await caches.open(m.cache);
+        for (const [name, data] of Object.entries(packed))
+          if (m.ext.test(name))
+            await cache.put(new URL(m.folder + name, location.href).href, new Response(fromBase64(data), {headers: {'Content-Type': m.type}}));
+        if (config()) store('darts.sync', {...config(), [m.key]: file.sha});
+        if (m.key === 'fotos') app.photosArrived();
       } else if (!file && location.protocol.startsWith('http')) {
-        const names = (await (await fetch('dateien.json', {cache: 'no-store'})).json()).filter(f => f.startsWith('sounds/caller/'));
-        if (!names.length) return;
-        say('Die Caller-Stimme wird für das Handy abgelegt …');
-        const clips = {};
-        for (const path of names) {
+        const paths = (await (await fetch('dateien.json', {cache: 'no-store'})).json()).filter(f => f.startsWith(m.folder) && m.ext.test(f.slice(m.folder.length)));
+        if (!paths.length) return;
+        say(m.what + ' werden für das Handy abgelegt …');
+        const packed = {};
+        for (const path of paths) {
           const res = await fetch(path);
-          if (res.ok) clips[path.split('/').pop()] = toBase64(new Uint8Array(await res.arrayBuffer()));
+          if (res.ok) packed[path.slice(m.folder.length)] = toBase64(new Uint8Array(await res.arrayBuffer()));
         }
-        await upload(cfg, 'caller.json', JSON.stringify(clips));
+        await upload(cfg, m.file, JSON.stringify(packed));
+      }
+    }
+
+    /* ---------- Karriere ---------- */
+    const careerNow = () => ({c: load('darts.karriere', null), m: load('darts.matches', []).filter(isCareerMatch)});
+    const sign = () => hash(JSON.stringify(careerNow()));
+
+    /** Nach jedem Speichern von Karriere oder Match: merken, wann sich die Karriere zuletzt geändert hat */
+    function touch() {
+      const meta = load('darts.ksync', {}), cur = sign();
+      if (cur !== meta.cur) store('darts.ksync', {...meta, cur, upd: Date.now()});
+    }
+    const careerOpen = () => {                     // hier gespielt und noch nicht hochgeladen
+      const meta = load('darts.ksync', {});
+      return meta.synced === undefined ? !!load('darts.karriere', null) : meta.cur !== meta.synced;
+    };
+
+    async function career(cfg, files) {
+      const file = files.find(f => f.name === 'karriere.json');
+      const before = load('darts.ksync', {});
+      const moved = !!file && file.sha !== before.sha;
+      const remote = moved ? JSON.parse(await download(cfg, 'karriere.json')) : null;
+      const meta = load('darts.ksync', {}), local = careerNow(), sig = sign();    // erst nach dem Laden lesen
+      const first = meta.synced === undefined, changed = first ? !!local.c : sig !== meta.synced;
+      const same = remote && JSON.stringify([remote.c, remote.m]) === JSON.stringify([local.c, local.m]);
+
+      let pick = !file ? (local.c ? 'hier' : '') : !moved ? (changed ? 'hier' : '') : same ? 'gleich'
+        : remote.upd < (meta.version || 0) ? (changed ? 'hier' : '')                 // veraltete Antwort nie übernehmen
+        : !changed ? 'dort' : pickCareer({c: local.c, upd: meta.upd || 0}, remote, first);
+      const both = moved && changed && !same;
+
+      if (pick === 'gleich') store('darts.ksync', {...meta, sha: file.sha, synced: sig, cur: sig, version: remote.upd});
+      else if (pick === 'dort') {
+        if (app.busy()) return;                                // mitten im Match nichts austauschen
+        if (local.c) store('darts.karriere.vorher', local);
+        store('darts.karriere', remote.c);
+        store('darts.matches', [...remote.m, ...load('darts.matches', []).filter(m => !isCareerMatch(m))]);
+        const now = sign();
+        store('darts.ksync', {sha: file.sha, synced: now, cur: now, upd: remote.upd, version: remote.upd});
+        app.careerApplied(both);
+      } else if (pick === 'hier') {
+        if (both) store('darts.karriere.vorher', {c: remote.c, m: remote.m});
+        const version = Math.max(meta.upd || Date.now(), (remote?.upd || 0) + 1, (meta.version || 0) + 1);
+        const done = await upload(cfg, 'karriere.json', JSON.stringify({v: 1, upd: version, c: local.c, m: local.m}), file?.sha);
+        store('darts.ksync', {...load('darts.ksync', {}), sha: done.content.sha, synced: sig, version});
+        if (both) app.careerKept();
       }
     }
 
@@ -146,8 +218,12 @@
           try { await upload(cfg, 'stand.json', JSON.stringify(merged), file?.sha); break; }
           catch (e) { if (attempt >= 2 || ![409, 422].includes(e.status)) throw e; }     // das andere Gerät war schneller
         }
-        try { await voice(cfg, files); say(`Abgeglichen um ${new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr.`); }
-        catch (e) { say('Statistiken abgeglichen, die Stimme noch nicht: ' + e.message); }
+        try { await career(cfg, files); }
+        catch (e) { if (![409, 422].includes(e.status)) throw e; again = true; }    // das andere Gerät war schneller
+        try {
+          for (const m of MEDIA) await media(cfg, files, m);
+          say(`Abgeglichen um ${new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr.`);
+        } catch (e) { say('Spielstände abgeglichen, Stimme oder Fotos noch nicht: ' + e.message); }
       } catch (e) { say(e.message); }
       busy = false;
       if (again) { again = false; soon(); }
@@ -179,10 +255,10 @@
       const name = app.handy ? `<section class="card pad"><h3>Dein Spieler</h3>
         <label>Name<input id="f-myname" maxlength="20" value="${esc(app.active().name)}"></label></section>` : '';
       return `${name}<section class="card pad sync-card"><h3>Handy und Laptop</h3>
-        ${cfg ? `<p>Verbunden mit <b>${esc(cfg.repo)}</b>. Statistiken und Spieler werden von selbst abgeglichen.</p>
+        ${cfg ? `<p>Verbunden mit <b>${esc(cfg.repo)}</b>. Karriere, Statistiken und Spieler werden von selbst abgeglichen.</p>
           <button type="button" class="btn" data-sync="now">Jetzt abgleichen</button>
           <button type="button" class="btn ghost" data-sync="off">Trennen</button>`
-        : `<p>Hält die Statistiken auf beiden Geräten gleich. Füg hier deinen GitHub-Schlüssel ein, auf beiden Geräten denselben.</p>
+        : `<p>Hält Karriere und Statistiken auf beiden Geräten gleich. Füg hier deinen GitHub-Schlüssel ein, auf beiden Geräten denselben.</p>
           <input type="password" id="f-token" autocomplete="off" placeholder="Schlüssel einfügen" aria-label="GitHub-Schlüssel">
           <button type="button" class="btn" data-sync="connect">Verbinden</button>`}
         <p class="err" id="sync-msg" role="status">${esc(status)}</p></section>`;
@@ -201,11 +277,12 @@
       saveSettings();
       soon();
     });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
+    // beim Weglegen gleich hochladen, damit man am anderen Gerät weiterspielen kann
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); else if (config() && careerOpen()) run(); });
     root.addEventListener('online', soon);
 
-    return {card, soon, run};
+    return {card, soon, run, touch};
   };
 
-  if (typeof module !== 'undefined') module.exports = {merge, same};
+  if (typeof module !== 'undefined') module.exports = {merge, same, pickCareer};
 })(this);

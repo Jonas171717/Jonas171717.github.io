@@ -7,9 +7,10 @@ body.handy .logo svg{width:28px;height:28px}
 body.handy .swatches{margin-right:2px}
 body.handy .btn:hover{filter:none}
 
-/* Start: nur Schnellmatch mit Training und deine Matches */
+/* Start: Schnellmatch mit Training, Karriere und deine Matches */
 body.handy .grid{display:flex;flex-direction:column;flex:none;gap:12px}
-body.handy .grid>.card:nth-child(n+3){display:none}
+body.handy .grid>.card:nth-child(n+3):not(.k-card){display:none}
+body.handy .grid .saved{order:1}
 body.handy .grid .card{flex:none;overflow:visible;padding:16px}
 body.handy .grid h2{font-size:26px}
 body.handy .daily{grid-template-columns:1fr;gap:8px}

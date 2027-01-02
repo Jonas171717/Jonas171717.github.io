@@ -1,14 +1,11 @@
-/* Die schlanke Fassung fürs Handy: Schnellmatch, Training, Statistiken, Einstellungen.
+/* Die schlanke Fassung fürs Handy: Schnellmatch, Karriere, Training, Statistiken, Einstellungen.
    Wird nur von der gebauten handy/index.html geladen (tools/handy.py), vor den übrigen Skripten. */
 (function (root) {
   'use strict';
   root.HANDY = true;
 
-  /* Was es am Handy nicht gibt: Profis, Turniere, Karriere, Walk-on, Umzug */
-  root.PlayerData = {stand: '', abgerufen: '', players: [], draw: [], cup: []};
+  /* Was es am Handy nicht gibt: Walk-on, Umzug */
   const no = () => false, none = () => {};
-  root.TourUI = () => ({summary: () => '', click: no, finished: () => [], settle: none, open: none, renderEvents: none, renderTour: none, renderFormat: none});
-  root.KarriereUI = () => ({summary: () => '', click: no, data: () => null, has: no, render: none, segment: none, challengeDone: none});
   root.WalkOn = () => ({open: no, run: async () => {}});
   root.Umzug = () => ({render: none});
 
